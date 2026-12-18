@@ -1,6 +1,6 @@
 # Loan Eligibility Prediction Demo
 
-**Live site:** https://siddhubn.github.io/Loan-Eligibility-Prediction-Model/
+**More Clarity at :** https://siddhubn.github.io/Loan-Eligibility-Prediction-Model/
 
 A Flask demo showing how a scikit-learn classifier can sit behind a form. It accepts example income, loan amount and term, credit history, and property-area inputs and displays an illustrative approval or rejection.
 
