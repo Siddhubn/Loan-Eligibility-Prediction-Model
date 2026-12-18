@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loan Eligibility Prediction — Form over a random forest</title>
+  <meta name="description" content="Local Flask demo. A random forest trained on loan_data.csv labels a six-field form Approved or Rejected. Not for real lending decisions.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="canonical" href="https://siddhubn.github.io/Loan-Eligibility-Prediction-Model/">
+  <meta property="og:title" content="Loan Eligibility Prediction">
+  <meta property="og:description" content="Local Flask demo. A random forest trained on loan_data.csv labels a six-field form Approved or Rejected. Not for real lending decisions.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://siddhubn.github.io/Loan-Eligibility-Prediction-Model/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#content">Loan Eligibility Prediction</a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          <li><a href="#what">What it is</a></li>
+          <li><a href="#used">Where it's used</a></li>
+          <li><a href="#run">Run locally</a></li>
+          <li><a href="#stack">Tech stack</a></li>
+          <li><a href="#future">Future scope</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="content">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Python · Flask · scikit-learn</p>
+          <h1 id="content" tabindex="-1">Loan Eligibility Prediction</h1>
+          <p class="tagline">Fill in six loan fields. A saved random forest answers Approved or Rejected.</p>
+          <ul class="badges" aria-label="Technologies">
+            <li>Python</li>
+            <li>Flask</li>
+            <li>pandas</li>
+            <li>scikit-learn</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-github" href="https://github.com/Siddhubn/Loan-Eligibility-Prediction-Model">View on GitHub</a>
+          </div>
+        </div>
+        <aside class="hero-aside">
+          <svg class="mark" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+            <rect x="28" y="20" width="104" height="120" stroke="#ffffff" stroke-width="3"/>
+            <rect x="44" y="38" width="72" height="8" fill="#ffffff"/>
+            <rect x="44" y="56" width="48" height="8" fill="#ffffff"/>
+            <rect x="44" y="74" width="60" height="8" fill="#ffffff"/>
+            <rect x="44" y="100" width="72" height="18" fill="#e10600"/>
+          </svg>
+          <dl class="aside-facts">
+            <div>
+              <dt>Table</dt>
+              <dd>36 rows in loan_data.csv</dd>
+            </div>
+            <div>
+              <dt>Labels</dt>
+              <dd>23 ones and 13 zeros</dd>
+            </div>
+            <div>
+              <dt>Model</dt>
+              <dd>RandomForestClassifier, seed 42</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="what" aria-labelledby="what-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">01</p>
+          <h2 id="what-heading">What it is</h2>
+        </div>
+        <div class="prose">
+          <p>Loan Eligibility Prediction is a Flask app you run on your own machine. The home page is a form. Submitting it shows Approved or Rejected.</p>
+          <p><code>loan_model.py</code> reads <code>loan_data.csv</code>, keeps six columns, and fits <code>RandomForestClassifier(random_state=42)</code>. It holds out 20 percent of the rows with <code>train_test_split(..., test_size=0.2, random_state=42)</code> and never scores that split. It then writes <code>loan_model.pkl</code>.</p>
+          <p><code>app.py</code> loads that pickle at startup. <code>/predict</code> casts the six form fields with <code>int()</code> and calls <code>predict</code>. The result page says Approved when the value is 1. Any other value says Rejected.</p>
+          <p>In the CSV, <code>LoanStatus</code> matches <code>CreditHistory</code> on all 36 rows: 23 ones and 13 zeros. The README says to use fictional inputs, and that this prototype is not suitable for actual lending decisions.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Six fields</h3>
+            <p><code>templates/index.html</code> posts applicant income, coapplicant income, loan amount, credit history, loan term, and property area to <code>/predict</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Coded choices</h3>
+            <p>Credit history is 1 (good) or 0 (bad). Term options are 360, 240, and 120 months. Property area is 0 rural, 1 urban, or 2 semi-urban.</p>
+          </article>
+          <article class="card">
+            <h3>Same column order</h3>
+            <p>The form keys in <code>app.py</code> follow the feature list in <code>loan_model.py</code>: income, coapplicant income, amount, credit history, term, area.</p>
+          </article>
+          <article class="card">
+            <h3>One sentence back</h3>
+            <p><code>templates/result.html</code> prints “Your loan has been Approved.” or “Your loan has been Rejected.” A link returns to <code>/</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="used" aria-labelledby="used-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">02</p>
+          <h2 id="used-heading">Where it's used</h2>
+        </div>
+        <div class="prose">
+          <p>This is a local demo of a classifier behind a form. Nothing in the repo talks to a lender, a credit bureau, or a database. The only data file is <code>loan_data.csv</code>.</p>
+        </div>
+        <div class="split-grid">
+          <article class="card">
+            <h3>Try the form</h3>
+            <p>Open <code>/</code>, enter numbers, and read the Approved or Rejected line on the result page.</p>
+          </article>
+          <article class="card">
+            <h3>Retrain the file</h3>
+            <p><code>python loan_model.py</code> fits the forest again and overwrites <code>loan_model.pkl</code> in the project folder.</p>
+          </article>
+          <article class="card">
+            <h3>Read the sample table</h3>
+            <p>The 36 rows are small enough to compare by hand with the label the form returns.</p>
+          </article>
+          <article class="card">
+            <h3>Keep the inputs fictional</h3>
+            <p>The README says the prototype is not for actual lending decisions. The form does not ask who the applicant is.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="run" aria-labelledby="run-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">03</p>
+          <h2 id="run-heading">Run it locally</h2>
+        </div>
+        <div class="prose">
+          <h3>Prerequisites</h3>
+          <ul class="plain-list">
+            <li>Python and pip. The repo does not pin a Python version.</li>
+            <li>The packages named in the README: Flask, numpy, pandas, and scikit-learn. There is no <code>requirements.txt</code>.</li>
+            <li>A browser. The README asks for a virtual environment and does not list the commands that create one.</li>
+          </ul>
+          <p>From the repository root, run the three commands below in that order. Train before you start the app. <code>app.py</code> loads <code>loan_model.pkl</code> as soon as it starts. The file in the repo was saved with scikit-learn 1.5.2. Loading it with scikit-learn 1.10.0 raises <code>TypeError</code>. Training again writes a pickle that matches the version you just installed. The README says to do that, and not to rely on the checked-in pickle.</p>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Install</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-install" aria-label="Copy install command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-install">python -m pip install Flask numpy pandas scikit-learn</code></pre>
+        </div>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Train</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-train" aria-label="Copy train command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-train">python loan_model.py</code></pre>
+        </div>
+        <p>That prints <code>Model trained and saved successfully!</code> and writes <code>loan_model.pkl</code>.</p>
+
+        <div class="copyable">
+          <div class="code-bar">
+            <p class="block-label">Start</p>
+            <div class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cmd-run" aria-label="Copy start command">
+                <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <svg class="icon icon-check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <span class="tip" role="status"></span>
+            </div>
+          </div>
+          <pre tabindex="0"><code id="cmd-run">python app.py</code></pre>
+        </div>
+        <p><code>app.py</code> calls <code>app.run(debug=True)</code> and does not set a host or a port. The README then opens the form at the URL below. Debug mode is on.</p>
+        <p>There are no environment variables. <code>app.py</code> and <code>loan_model.py</code> do not read the environment, and the repo has no <code>.env</code> file.</p>
+        <ul class="route-list">
+          <li><code>http://127.0.0.1:5000/</code> form</li>
+          <li><code>http://127.0.0.1:5000/predict</code> result, posted by the form</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="stack" aria-labelledby="stack-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">04</p>
+          <h2 id="stack-heading">Tech stack</h2>
+        </div>
+        <ul class="stack">
+          <li>
+            <strong>Python</strong>
+            <p>Two scripts, <code>app.py</code> and <code>loan_model.py</code>. No package layout and no pinned interpreter version.</p>
+          </li>
+          <li>
+            <strong>Flask</strong>
+            <p><code>app.py</code> serves <code>templates/index.html</code> at <code>/</code> and <code>templates/result.html</code> at <code>POST /predict</code>. The process starts with <code>debug=True</code>.</p>
+          </li>
+          <li>
+            <strong>pandas</strong>
+            <p><code>loan_model.py</code> loads <code>loan_data.csv</code> with <code>read_csv</code>. The app does not import pandas.</p>
+          </li>
+          <li>
+            <strong>scikit-learn</strong>
+            <p><code>train_test_split</code> and <code>RandomForestClassifier(random_state=42)</code>. The app needs scikit-learn again when it unpickles the forest.</p>
+          </li>
+          <li>
+            <strong>pickle</strong>
+            <p>The standard library. Training writes <code>loan_model.pkl</code>. <code>app.py</code> reads it with <code>pickle.load</code> from the working directory.</p>
+          </li>
+          <li>
+            <strong>numpy</strong>
+            <p>The README installs it, and <code>app.py</code> imports it as <code>np</code>. The rest of <code>app.py</code> never uses that name.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="future" aria-labelledby="future-heading">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index">05</p>
+          <h2 id="future-heading">Future scope</h2>
+        </div>
+        <div class="prose">
+          <p>These are the next steps already implied by the code and the docs, not a new product plan.</p>
+        </div>
+        <ol class="steps">
+          <li>Score the test split. <code>loan_model.py</code> builds <code>X_test</code> and <code>y_test</code> and never calls <code>score</code> or prints a metric. The README already says so.</li>
+          <li>Use labels that are not a copy of one input. <code>LoanStatus</code> equals <code>CreditHistory</code> on every row, so a split on that column separates the classes.</li>
+          <li>Account for a 180-month term. Six rows in the CSV use 180. The form only offers 120, 240, and 360.</li>
+          <li>Match the loan-amount wording to the number the model sees. The placeholder says “in thousands”. <code>app.py</code> and <code>loan_model.py</code> pass the integer through with no scaling.</li>
+          <li>Drop unused pieces, or start using them. <code>app.py</code> imports <code>jsonify</code> and <code>numpy</code> and never refers to them. No template or route references <code>static/regression_graph.png</code>, and the fitted model is a classifier.</li>
+          <li>Pin scikit-learn. The checked-in pickle was saved with 1.5.2, there is no <code>requirements.txt</code>, and scikit-learn 1.10.0 cannot load that file. Keep the retrain step the README already gives you.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/Siddhubn">Siddharth B N</a></p>
+    </div>
+  </footer>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.75"></rect>
+      <path d="M16 8V5H4v12h3" fill="none" stroke="currentColor" stroke-width="1.75"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5 10 17.5 19 7.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+  </svg>
+  <script src="script.js"></script>
+</body>
+</html>
